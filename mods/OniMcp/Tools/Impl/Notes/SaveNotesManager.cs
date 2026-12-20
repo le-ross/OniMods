@@ -219,6 +219,8 @@ namespace OniMcp.Tools
         public static CallToolResult ReadNote(JObject args)
         {
             string target = GetString(args, "path", "name", "file") ?? "AGENTS.md";
+            if (TodoListBridge.IsTodoPath(target))
+                return CallToolResult.Text(TodoListBridge.Render());
             if (!TryResolveNotePath(target, true, out string fullPath, out string relPath, out string error))
                 return CallToolResult.Error(error);
 
@@ -240,6 +242,8 @@ namespace OniMcp.Tools
         public static string ReadNoteContent(string inputPath)
         {
             string target = string.IsNullOrWhiteSpace(inputPath) ? "AGENTS.md" : inputPath;
+            if (TodoListBridge.IsTodoPath(target))
+                return TodoListBridge.Render();
             if (!TryResolveNotePath(target, true, out string fullPath, out _, out _))
                 return null;
             if (!File.Exists(fullPath))

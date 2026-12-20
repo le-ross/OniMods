@@ -98,6 +98,8 @@ namespace OniMcp.Tools
                                 add(Path.GetFileName(dir) + "/", "dir", "Note subfolder.");
                             foreach (string file in Directory.GetFiles(noteDir).OrderBy(f => f))
                                 add(Path.GetFileName(file), "file", "Colony note file.");
+                            if (string.IsNullOrEmpty(sub))
+                                add(TodoListBridge.FileName, "file", "Read-only task list from the Todo List mod.");
                         }
                     }
                 }
