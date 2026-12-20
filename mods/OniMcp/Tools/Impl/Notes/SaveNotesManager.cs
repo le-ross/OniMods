@@ -264,6 +264,17 @@ namespace OniMcp.Tools
             if (string.IsNullOrWhiteSpace(target))
                 return CallToolResult.Error("Note write requires target path (e.g. AGENTS.md, plans/spom.md).");
 
+            if (TodoListBridge.IsTodoPath(target))
+            {
+                string todoText = GetString(args, "content", "text") ?? string.Empty;
+                bool ok = isAppend
+                    ? TodoListBridge.TryAppend(todoText, out string todoSummary)
+                    : TodoListBridge.TryApply(todoText, false, out todoSummary);
+                if (!ok) return CallToolResult.Error(todoSummary);
+                ShowVisualFeedback("📝 Todo List updated");
+                return JsonResult(new JObject { ["ok"] = true, ["path"] = "notes/" + TodoListBridge.FileName, ["summary"] = todoSummary });
+            }
+
             if (!TryResolveNotePath(target, false, out string fullPath, out string relPath, out string error))
                 return CallToolResult.Error(error);
 

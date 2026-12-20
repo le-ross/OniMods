@@ -133,6 +133,15 @@ namespace OniMcp.Tools
         private static CallToolResult PreflightNoteEdit(string relative, string search, string replace)
         {
             string noteSub = relative.Substring("notes/".Length);
+            if (TodoListBridge.IsTodoPath(noteSub))
+            {
+                string todoCurrent = TodoListBridge.Render();
+                if (!todoCurrent.Contains(search))
+                    return CallToolResult.Error("SEARCH block not found in note: " + relative);
+                if (!TodoListBridge.TryApply(todoCurrent.Replace(search, replace), true, out string todoPlan))
+                    return CallToolResult.Error(todoPlan);
+                return JsonResult(new JObject { ["ok"] = true, ["phase"] = "preflight", ["path"] = relative, ["summary"] = todoPlan });
+            }
             if (!SaveNotesManager.TryResolveNotePath(noteSub, true, out string fullPath, out _, out string error))
                 return CallToolResult.Error(error);
             string current = System.IO.File.ReadAllText(fullPath, System.Text.Encoding.UTF8);
@@ -144,6 +153,15 @@ namespace OniMcp.Tools
         private static CallToolResult ApplyNoteEdit(JObject args, string relative, string search, string replace)
         {
             string noteSub = relative.Substring("notes/".Length);
+            if (TodoListBridge.IsTodoPath(noteSub))
+            {
+                string todoCurrent = TodoListBridge.Render();
+                if (!todoCurrent.Contains(search))
+                    return CallToolResult.Error("SEARCH block not found in note: " + relative);
+                if (!TodoListBridge.TryApply(todoCurrent.Replace(search, replace), false, out string todoResult))
+                    return CallToolResult.Error(todoResult);
+                return JsonResult(new JObject { ["ok"] = true, ["path"] = relative, ["summary"] = todoResult });
+            }
             if (!SaveNotesManager.TryResolveNotePath(noteSub, true, out string fullPath, out _, out string error))
                 return CallToolResult.Error(error);
             string current = System.IO.File.ReadAllText(fullPath, System.Text.Encoding.UTF8);
